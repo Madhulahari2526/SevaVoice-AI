@@ -1,0 +1,2 @@
+Place organizer-approved scholarship information pack PDFs or TXT files in this folder.
+Do not add guessed, unofficial, or unverified eligibility rules.
