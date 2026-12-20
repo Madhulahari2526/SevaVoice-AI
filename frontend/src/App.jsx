@@ -64,17 +64,27 @@ export default function App() {
     setBusy(true);
     try {
       const response = await fetch(`${API}/ask`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userText, language })
       });
       if (!response.ok) throw new Error('API request failed');
       const data = await response.json();
-      setMessages(prev => [...prev, { role: 'assistant', text: data.answer, sources: data.sources, supported: data.supported }]);
-      // Voice output is optional; users can also read the displayed response.
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        text: data.answer,
+        sources: data.sources,
+        supported: data.supported
+      }]);
       speak(data.answer.slice(0, 900));
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', text: 'I cannot reach the backend. Please check that the FastAPI server is running.' }]);
-    } finally { setBusy(false); }
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        text: 'I cannot reach the backend. Please check that the FastAPI server is running.'
+      }]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const update = (key, value) => setDetails(prev => ({ ...prev, [key]: value }));
@@ -83,13 +93,20 @@ export default function App() {
     setBusy(true);
     try {
       const r = await fetch(`${API}/case-file`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ details, conversation_summary: messages.map(m => m.text).join('\\n') })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          details,
+          conversation_summary: messages.map(m => m.text).join('\n')
+        })
       });
-      const data = await r.json();
-      setCaseFile(data);
-    } catch { alert('Could not generate case file. Is the backend running?'); }
-    finally { setBusy(false); }
+      if (!r.ok) throw new Error('Case request failed');
+      setCaseFile(await r.json());
+    } catch {
+      alert('Could not generate case file. Is the backend running?');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const downloadCase = () => {
@@ -97,13 +114,18 @@ export default function App() {
     const blob = new Blob([JSON.stringify(caseFile, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = `${caseFile.case_id}.json`; a.click();
+    a.href = url;
+    a.download = `${caseFile.case_id}.json`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
   return <div className="app">
     <header className="topbar">
-      <div className="brand"><div className="logo">S</div><div><strong>SevaVoice AI</strong><small>Your voice. Your language. Your service.</small></div></div>
+      <div className="brand">
+        <div className="logo">S</div>
+        <div><strong>SevaVoice AI</strong><small>Your voice. Your language. Your service.</small></div>
+      </div>
       <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Conversation language">
         {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
       </select>
@@ -119,11 +141,19 @@ export default function App() {
 
       <section className="workspace">
         <div className="chat panel">
-          <div className="panel-title"><div><h2>Voice assistant</h2><p>Ask in your selected language</p></div><span className="live">● READY</span></div>
+          <div className="panel-title">
+            <div><h2>Voice assistant</h2><p>Ask in your selected language</p></div>
+            <span className="live">● READY</span>
+          </div>
           <div className="messages">
             {messages.map((m, i) => <div key={i} className={`message ${m.role}`}>
-              <div className="bubble"><small>{m.role === 'user' ? 'YOU' : 'SEVAVOICE AI'}</small><p>{m.text}</p>
-                {m.sources?.length > 0 && <div className="sources"><strong>Evidence from approved pack</strong>{m.sources.map((s,j)=><div key={j}>• {s.file}{s.page ? ` · page ${s.page}` : ''}<blockquote>{s.snippet}</blockquote></div>)}</div>}
+              <div className="bubble">
+                <small>{m.role === 'user' ? 'YOU' : 'SEVAVOICE AI'}</small>
+                <p>{m.text}</p>
+                {m.sources?.length > 0 && <div className="sources">
+                  <strong>Evidence from approved pack</strong>
+                  {m.sources.map((s,j)=><div key={j}>• {s.file}{s.page ? ` · page ${s.page}` : ''}<blockquote>{s.snippet}</blockquote></div>)}
+                </div>}
               </div>
             </div>)}
             {busy && <div className="typing">Working on your request…</div>}
@@ -137,7 +167,10 @@ export default function App() {
         </div>
 
         <aside className="panel details">
-          <div className="panel-title"><div><h2>Student details</h2><p>Only provide what is needed</p></div><span className="icon">▤</span></div>
+          <div className="panel-title">
+            <div><h2>Student details</h2><p>Only provide what is needed</p></div>
+            <span className="icon">▤</span>
+          </div>
           <label>Name (optional)<input value={details.name} onChange={e=>update('name',e.target.value)} placeholder="Your name"/></label>
           <label>Course<input value={details.course} onChange={e=>update('course',e.target.value)} placeholder="e.g. B.Tech"/></label>
           <label>Year of study<input value={details.year} onChange={e=>update('year',e.target.value)} placeholder="e.g. Second year"/></label>
@@ -145,7 +178,8 @@ export default function App() {
           <label>State<input value={details.state} onChange={e=>update('state',e.target.value)} placeholder="State / UT"/></label>
           <button className="primary full" onClick={generateCase} disabled={busy}>Generate readiness case file</button>
           {caseFile && <div className="case-preview">
-            <h3>Case file created</h3><p><b>Case:</b> {caseFile.case_id}</p>
+            <h3>Case file created</h3>
+            <p><b>Case:</b> {caseFile.case_id}</p>
             <p><b>Missing information:</b> {caseFile.missing_information.join(', ') || 'None in the fields collected'}</p>
             <p>{caseFile.authority_notice}</p>
             <button className="secondary full" onClick={downloadCase}>Download case file (JSON)</button>

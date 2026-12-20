@@ -1,61 +1,136 @@
-# SevaVoice AI – Student Scholarship Assistant
+# SevaVoice AI 🎓
 
-A runnable prototype for EY Techathon 7.0 Problem Statement 1.
+### AI-Powered Scholarship Guidance Assistant
 
-## What it does
-- Voice input/output in supported browsers (Web Speech API).
-- Telugu/English/Hindi interface language selection (speech support depends on browser/device).
-- FastAPI backend.
-- PDF/text ingestion from an organizer-approved information pack.
-- TF-IDF retrieval with source/page references.
-- Guided collection of only a small set of student details.
-- Missing-information checklist and downloadable JSON case file.
-- Refuses to make official eligibility decisions.
+SevaVoice AI is an AI-powered scholarship guidance platform designed to help students discover scholarship opportunities, understand eligibility criteria, and access educational support through a user-friendly interface.
 
-**Important:** The repository does not contain real scholarship rules. Add the organizer-approved information pack under `backend/knowledge/`. Until then, the assistant will explicitly say that it cannot verify requirements.
+## 🚀 Features
 
-## Requirements
-- Python 3.10+
-- Node.js 18+
-- A modern browser (Chrome/Edge recommended for speech recognition)
+- **Scholarship Guidance:** Helps students explore scholarship information.
+- **Eligibility Support:** Provides guidance on scholarship eligibility criteria.
+- **Student Information:** Collects relevant student details for guidance.
+- **User-Friendly Interface:** Simple and easy-to-use platform.
+- **Voice Interaction:** Supports voice-based interaction where available.
+- **Readiness Report:** Generates a downloadable student readiness report.
 
-## 1. Start the backend
+## 🛠️ Technologies Used
+
+- **Frontend:** React
+- **Backend:** Python
+- **Backend Framework:** FastAPI
+- **API:** REST API
+- **Development Tools:** Visual Studio Code, Git, GitHub
+
+## 📁 Project Structure
+
+```text
+SevaVoice_AI/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── retrieval.py
+│   ├── requirements.txt
+│   └── venv/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd SevaVoice_AI
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
 ```bash
 cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
 ```
-API: http://127.0.0.1:8000  
-Health: http://127.0.0.1:8000/health
 
-## 2. Add approved documents
-Copy the organizer-approved PDFs or TXT files into `backend/knowledge/`, then restart the backend.
-Only use material that the organizer has approved. The app extracts PDF page numbers and returns matching source snippets.
+Create a virtual environment:
 
-## 3. Start the frontend
-In another terminal:
+```bash
+python -m venv venv
+```
+
+Activate the virtual environment on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI server:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+Backend URL:
+
+`http://127.0.0.1:8000`
+
+API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 3. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
+
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the React development server:
+
+```bash
 npm run dev
 ```
-Open the URL printed by Vite (normally http://localhost:5173).
 
-## 4. Demo flow
-1. Select a language and press the microphone.
-2. Say something like: "I am a second-year B.Tech student and need scholarship application guidance."
-3. The assistant asks for relevant details.
-4. Ask a question; the backend searches only the local approved information pack.
-5. Generate a service-readiness case file.
+Open the local URL displayed in the terminal to access the application.
 
-## Notes and limitations
-- Browser speech recognition is not available in every browser/locale. A text input fallback is included.
-- The starter retrieval is TF-IDF keyword retrieval, not a generative RAG model. It is intentionally source-grounded and easy to run. Replace/extend `retrieval.py` with FAISS + embeddings if your team has time and compute.
-- Do not enter Aadhaar numbers, bank account numbers, passwords, or other unnecessary sensitive information.
-- The generated report is a preparation aid, not an official application, eligibility decision, or approval.
-- Do not connect to live government or regulated systems.
+## 🎯 Project Objective
+
+The objective of SevaVoice AI is to simplify scholarship discovery and guidance by helping students understand scholarship opportunities and eligibility requirements through an accessible digital platform.
+
+## 🔮 Future Enhancements
+
+- Integration with live AI services.
+- Scholarship database integration.
+- Personalized scholarship recommendations.
+- Multilingual voice assistance.
+- Scholarship application tracking.
+- Student notification system.
+
+## 👩‍💻 Developer
+
+**Madhu Lahari**
+
+Artificial Intelligence and Machine Learning Student
+
+## 📌 Project
+
+**SevaVoice AI – Making Scholarship Guidance Accessible to Every Student.**

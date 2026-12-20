@@ -7,8 +7,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
 
+
 class ApprovedKnowledge:
-    """Small local retrieval index. Every answer is tied to a file and page."""
     def __init__(self):
         self.chunks: List[Dict] = []
         self.vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
@@ -43,7 +43,6 @@ class ApprovedKnowledge:
 
     @staticmethod
     def _split(text: str):
-        # Keep chunks short enough for source snippets while retaining context.
         paragraphs = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
         result = []
         for p in paragraphs:
@@ -65,5 +64,6 @@ class ApprovedKnowledge:
             {**self.chunks[i], "score": float(scores[i])}
             for i in ranked if scores[i] > 0.02
         ]
+
 
 knowledge = ApprovedKnowledge()
